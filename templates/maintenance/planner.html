@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input, select %}
+{% block title %}Downtime planner{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Downtime planner</h1>
+    <p class="lead">Describe the work. SaaSGuard recommends the windows that disrupt the business the least.</p>
+  </div>
+</div>
+
+<div class="grid-planner">
+  <form method="post" class="card form" novalidate data-validate data-loading
+        action="{{ url_for('maintenance_planner') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h2>Plan maintenance</h2>
+    <div class="form-summary" data-form-summary hidden></div>
+
+    <div class="field {{ 'has-error' if errors.get('app_id') }}">
+      <label for="app_id">Application *</label>
+      <select id="app_id" name="app_id" required>
+        <option value="">Choose…</option>
+        {% for a in apps %}
+          <option value="{{ a.id }}" {{ 'selected' if form.get('app_id', '')|string == a.id|string }}>{{ a.name }} ({{ a.users_count }} users)</option>
+        {% endfor %}
+      </select>
+      <span class="field-error" data-error-for="app_id">{{ errors.get('app_id', '') }}</span>
+    </div>
+    {{ select('reason', 'Reason *', form, errors, reasons, attrs='required', blank='Choose…') }}
+    {{ input('details', 'Details', form, errors, attrs='maxlength="200"', placeholder='e.g. rotate SAML signing cert') }}
+    {{ input('duration_hours', 'Expected duration (hours) *', form, errors, type='number', attrs='required min="0.5" max="24" step="0.5"') }}
+    <div class="form-grid tight">
+      {{ input('earliest', 'Earliest date *', form, errors, type='date', attrs='required data-not-past') }}
+      {{ input('deadline', 'Must be done by', form, errors, type='date', attrs='data-after="earliest"',
+               help='Blank = next cert expiration or renewal') }}
+    </div>
+    <button class="btn btn-primary btn-block" type="submit">Find best windows</button>
+  </form>
+
+  <div>
+    {% if suggestions %}
+    <section class="card">
+      <div class="card-head">
+        <h2>Recommended windows for {{ req.app_name }}</h2>
+        <span class="muted">deadline {{ req.deadline | nice_date }}</span>
+      </div>
+      {% if conflicts %}<p class="muted small">Skipped {{ conflicts }} slot(s) that overlap maintenance already on the calendar.</p>{% endif %}
+      <ol class="suggestions">
+        {% for s in suggestions %}
+        <li class="suggestion {{ 'best' if loop.first }}">
+          <div class="suggestion-head">
+            <div>
+              {% if loop.first %}<span class="pill pill-good">Best option</span>{% endif %}
+              <h3>{{ s.start | nice_dt }}</h3>
+              <span class="muted">until {{ s.end | nice_dt }}</span>
+            </div>
+            <span class="impact impact-{{ s.impact|lower }}">{{ s.impact }} impact</span>
+          </div>
+          <ul class="reasons">{% for r in s.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+          <form method="post" action="{{ url_for('maintenance_schedule') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="app_id" value="{{ req.app_id }}">
+            <input type="hidden" name="reason" value="{{ req.reason }}">
+            <input type="hidden" name="duration_hours" value="{{ req.duration_hours }}">
+            <input type="hidden" name="window_start" value="{{ s.start.isoformat() }}">
+            <input type="hidden" name="window_end" value="{{ s.end.isoformat() }}">
+            <input type="hidden" name="deadline" value="{{ req.deadline.isoformat() }}">
+            <button class="btn {{ 'btn-primary' if loop.first else 'btn-ghost' }}" type="submit">Schedule this window</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endif %}
+
+    <section class="card">
+      <div class="card-head"><h2>Scheduled</h2><span class="muted">{{ scheduled|length }} upcoming</span></div>
+      {% if scheduled %}
+      <ul class="maint-list">
+        {% for m in scheduled %}
+        <li>
+          <div>
+            <a href="{{ url_for('maintenance_detail', maint_id=m.id) }}"><strong>{{ m.app_name }}</strong></a>
+            <span>{{ m.window_start | nice_dt }} · {{ m.duration_hours | round(1) }}h</span>
+            <small class="muted">{{ m.reason }}</small>
+          </div>
+          <div class="maint-actions">
+            <a class="btn btn-small btn-ghost" href="{{ url_for('maintenance_ics', maint_id=m.id) }}">.ics</a>
+            <form method="post" action="{{ url_for('maintenance_status', maint_id=m.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="status" value="Completed">
+              <button class="btn btn-small btn-ghost" type="submit">Done</button>
+            </form>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="muted">Nothing scheduled yet.</p>{% endif %}
+    </section>
+
+    {% if past %}
+    <section class="card">
+      <h2>History</h2>
+      <ul class="mini-list">
+        {% for m in past %}
+        <li><strong>{{ m.app_name }}</strong><span>{{ m.window_start | nice_dt }}</span><small class="status status-{{ m.status|lower }}">{{ m.status }}</small></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

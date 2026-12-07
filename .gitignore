@@ -1,0 +1,10 @@
+# Secrets: never commit
+.env
+
+# Local database and Python artifacts
+*.db
+__pycache__/
+*.pyc
+venv/
+.venv/
+.DS_Store

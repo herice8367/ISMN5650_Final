@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#4b5a70"/></marker>
+  </defs>
+  <rect width="1200" height="720" fill="#f3f6fb"/>
+  <text x="40" y="52" font-size="28" font-weight="700" fill="#0b1f3a">SaaSGuard: N-tier architecture</text>
+  <text x="40" y="80" font-size="15" fill="#4b5a70">How a request moves from the browser through Flask to SQLite and outside services</text>
+
+  <!-- Presentation tier -->
+  <rect x="40" y="110" width="760" height="150" rx="16" fill="#ecfeff" stroke="#06b6d4" stroke-width="2"/>
+  <text x="60" y="140" font-size="13" font-weight="700" fill="#0891b2" letter-spacing="1.5">PRESENTATION TIER · BROWSER</text>
+  <rect x="60" y="158" width="230" height="84" rx="10" fill="#fff" stroke="#b6e9f2"/>
+  <text x="75" y="185" font-size="15" font-weight="700" fill="#0f1b2d">Jinja templates</text>
+  <text x="75" y="207" font-size="12.5" fill="#4b5a70">base.html shared layout</text>
+  <text x="75" y="225" font-size="12.5" fill="#4b5a70">dashboard, apps, planner…</text>
+  <rect x="305" y="158" width="230" height="84" rx="10" fill="#fff" stroke="#b6e9f2"/>
+  <text x="320" y="185" font-size="15" font-weight="700" fill="#0f1b2d">main.js</text>
+  <text x="320" y="207" font-size="12.5" fill="#4b5a70">client-side validation</text>
+  <text x="320" y="225" font-size="12.5" fill="#4b5a70">search, filter, confirm</text>
+  <rect x="550" y="158" width="230" height="84" rx="10" fill="#fff" stroke="#b6e9f2"/>
+  <text x="565" y="185" font-size="15" font-weight="700" fill="#0f1b2d">style.css</text>
+  <text x="565" y="207" font-size="12.5" fill="#4b5a70">custom colors &amp; fonts</text>
+  <text x="565" y="225" font-size="12.5" fill="#4b5a70">responsive (phone layout)</text>
+
+  <!-- arrows browser <-> app -->
+  <line x1="300" y1="262" x2="300" y2="318" stroke="#4b5a70" stroke-width="2" marker-end="url(#a)"/>
+  <text x="312" y="295" font-size="12.5" fill="#4b5a70">HTTP GET / POST + CSRF token</text>
+  <line x1="540" y1="318" x2="540" y2="262" stroke="#4b5a70" stroke-width="2" marker-end="url(#a)"/>
+  <text x="552" y="295" font-size="12.5" fill="#4b5a70">rendered HTML</text>
+
+  <!-- Application tier -->
+  <rect x="40" y="320" width="760" height="210" rx="16" fill="#fff" stroke="#0b1f3a" stroke-width="2"/>
+  <text x="60" y="350" font-size="13" font-weight="700" fill="#0b1f3a" letter-spacing="1.5">APPLICATION TIER · FLASK SERVER (PYTHON)</text>
+  <rect x="60" y="366" width="230" height="146" rx="10" fill="#f3f6fb" stroke="#d5dde9"/>
+  <text x="75" y="392" font-size="15" font-weight="700" fill="#0f1b2d">app.py: routes</text>
+  <text x="75" y="414" font-size="12.5" fill="#4b5a70">/ · /apps · /apps/new (POST)</text>
+  <text x="75" y="432" font-size="12.5" fill="#4b5a70">/maintenance (POST)</text>
+  <text x="75" y="450" font-size="12.5" fill="#4b5a70">/alerts/send · /reports</text>
+  <text x="75" y="468" font-size="12.5" fill="#4b5a70">/export/apps.csv</text>
+  <text x="75" y="490" font-size="12.5" fill="#4b5a70">error handlers, CSP headers</text>
+  <rect x="305" y="366" width="230" height="146" rx="10" fill="#f3f6fb" stroke="#d5dde9"/>
+  <text x="320" y="392" font-size="15" font-weight="700" fill="#0f1b2d">validation.py</text>
+  <text x="320" y="414" font-size="12.5" fill="#4b5a70">server-side checks</text>
+  <text x="320" y="432" font-size="12.5" fill="#4b5a70">friendly error messages</text>
+  <text x="320" y="462" font-size="15" font-weight="700" fill="#0f1b2d">config.py</text>
+  <text x="320" y="484" font-size="12.5" fill="#4b5a70">loads secrets from .env</text>
+  <rect x="550" y="366" width="230" height="146" rx="10" fill="#f3f6fb" stroke="#d5dde9"/>
+  <text x="565" y="392" font-size="15" font-weight="700" fill="#0f1b2d">logic/: business rules</text>
+  <text x="565" y="414" font-size="12.5" fill="#4b5a70">compliance.py: score 0–100,</text>
+  <text x="565" y="432" font-size="12.5" fill="#4b5a70">deadlines, spend analysis</text>
+  <text x="565" y="456" font-size="12.5" fill="#4b5a70">maintenance.py: best</text>
+  <text x="565" y="474" font-size="12.5" fill="#4b5a70">downtime windows, .ics file</text>
+
+  <!-- Data tier -->
+  <line x1="300" y1="530" x2="300" y2="586" stroke="#4b5a70" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="340" y1="586" x2="340" y2="530" stroke="#4b5a70" stroke-width="2" marker-end="url(#a)"/>
+  <text x="352" y="563" font-size="12.5" fill="#4b5a70">parameterized SQL (db.py)</text>
+  <rect x="40" y="588" width="760" height="110" rx="16" fill="#e6f6ef" stroke="#12805c" stroke-width="2"/>
+  <text x="60" y="618" font-size="13" font-weight="700" fill="#12805c" letter-spacing="1.5">DATA TIER · SQLITE (saasguard.db)</text>
+  <text x="60" y="648" font-size="14" fill="#0f1b2d"><tspan font-weight="700">saas_apps</tspan>  compliance, retention, cost, renewal, certs</text>
+  <text x="60" y="672" font-size="14" fill="#0f1b2d"><tspan font-weight="700">maintenance_windows</tspan>  planned downtime + notices     <tspan font-weight="700">alert_log</tspan>  emails sent</text>
+
+  <!-- External services -->
+  <rect x="860" y="110" width="300" height="588" rx="16" fill="#fff7ed" stroke="#b25e09" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="880" y="140" font-size="13" font-weight="700" fill="#b25e09" letter-spacing="1.5">EXTERNAL SERVICES</text>
+  <rect x="880" y="168" width="260" height="120" rx="10" fill="#fff" stroke="#f1d3ad"/>
+  <text x="895" y="196" font-size="16" font-weight="700" fill="#0f1b2d">Resend email API</text>
+  <text x="895" y="220" font-size="12.5" fill="#4b5a70">POST api.resend.com/emails</text>
+  <text x="895" y="240" font-size="12.5" fill="#4b5a70">sends renewal / cert alerts</text>
+  <text x="895" y="260" font-size="12.5" fill="#4b5a70">key: RESEND_API_KEY</text>
+  <rect x="880" y="310" width="260" height="120" rx="10" fill="#fff" stroke="#f1d3ad"/>
+  <text x="895" y="338" font-size="16" font-weight="700" fill="#0f1b2d">OpenAI · gpt-5.4-nano</text>
+  <text x="895" y="362" font-size="12.5" fill="#4b5a70">drafts downtime notices</text>
+  <text x="895" y="382" font-size="12.5" fill="#4b5a70">writes executive summary</text>
+  <text x="895" y="402" font-size="12.5" fill="#4b5a70">key: OPENAI_API_KEY</text>
+  <rect x="880" y="452" width="260" height="110" rx="10" fill="#fff" stroke="#f1d3ad"/>
+  <text x="895" y="480" font-size="16" font-weight="700" fill="#0f1b2d">File exports</text>
+  <text x="895" y="504" font-size="12.5" fill="#4b5a70">CSV inventory report</text>
+  <text x="895" y="524" font-size="12.5" fill="#4b5a70">.ics calendar invites (Outlook)</text>
+  <rect x="880" y="584" width="260" height="96" rx="10" fill="#0b1f3a"/>
+  <text x="895" y="612" font-size="13" font-weight="700" fill="#06b6d4">Security rule</text>
+  <text x="895" y="634" font-size="12.5" fill="#fff">Browser never calls these.</text>
+  <text x="895" y="654" font-size="12.5" fill="#fff">Only Flask (services/) does,</text>
+  <text x="895" y="672" font-size="12.5" fill="#fff">enforced by CSP connect-src.</text>
+
+  <!-- app -> services arrows -->
+  <path d="M800 400 C 840 400, 840 228, 878 228" fill="none" stroke="#b25e09" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M800 430 C 845 430, 845 370, 878 370" fill="none" stroke="#b25e09" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M800 470 C 845 470, 845 505, 878 505" fill="none" stroke="#b25e09" stroke-width="2" marker-end="url(#a)"/>
+</svg>

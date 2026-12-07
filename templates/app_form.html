@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "_macros.html" import input, select, checkbox %}
+{% block title %}{{ 'Edit ' ~ app_rec.name if mode == 'edit' else 'Add application' }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{{ url_for('apps_list') }}">← Applications</a></p>
+    <h1>{{ 'Edit ' ~ app_rec.name if mode == 'edit' else 'Add an application' }}</h1>
+    <p class="lead">The compliance score is recalculated every time you save.</p>
+  </div>
+</div>
+
+<form method="post" class="card form" novalidate data-validate
+      action="{{ url_for('app_edit', app_id=app_rec.id) if mode == 'edit' else url_for('app_new') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-summary" data-form-summary hidden></div>
+
+  <fieldset>
+    <legend>Basics</legend>
+    <div class="form-grid">
+      {{ input('name', 'App name *', form, errors, attrs='required maxlength="100"', placeholder='e.g. Procore') }}
+      {{ input('vendor', 'Vendor', form, errors, attrs='maxlength="100"') }}
+      {{ select('category', 'Category *', form, errors, categories, attrs='required', blank='Choose…') }}
+      {{ input('department', 'Department *', form, errors, attrs='required maxlength="60"', placeholder='e.g. Operations') }}
+      {{ input('owner', 'Business owner', form, errors, attrs='maxlength="60"') }}
+      {{ input('users_count', 'Number of users *', form, errors, type='number', attrs='required min="0" max="100000" step="1"') }}
+      {{ select('data_sensitivity', 'Data sensitivity *', form, errors, sensitivities, attrs='required') }}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Security &amp; compliance</legend>
+    <div class="form-grid">
+      {{ input('log_retention_days', 'Log retention (days) *', form, errors, type='number',
+               attrs='required min="0" max="3650" step="1"', help='Company policy requires at least 365 days.') }}
+    </div>
+    <div class="check-grid">
+      {{ checkbox('mfa_enforced', 'MFA enforced', form, 'Required for every user') }}
+      {{ checkbox('sso_enabled', 'Single sign-on', form, 'Users sign in through Okta / Entra ID') }}
+      {{ checkbox('soc2', 'SOC 2 Type II', form, 'Vendor provides an audit report', attrs='data-toggle-target="#soc2-date"') }}
+      {{ checkbox('iso27001', 'ISO 27001', form, 'Certified security program') }}
+      {{ checkbox('hipaa', 'HIPAA', form, 'Signs a BAA for health data') }}
+      {{ checkbox('pci_dss', 'PCI DSS', form, 'Handles card payments') }}
+    </div>
+    <div class="form-grid" id="soc2-date">
+      {{ input('soc2_report_date', 'SOC 2 report date *', form, errors, type='date',
+               attrs='data-required-if="soc2" data-not-future', help='Date on the most recent report. Reports go stale after 12 months.') }}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Billing &amp; renewal</legend>
+    <div class="form-grid">
+      {{ input('monthly_cost', 'Monthly cost (USD) *', form, errors, type='number', attrs='required min="0" max="1000000" step="0.01"',
+               help='For annual plans, enter the yearly price ÷ 12.') }}
+      {{ select('billing_cycle', 'Billing cycle *', form, errors, cycles, attrs='required') }}
+      {{ input('renewal_date', 'Next renewal date *', form, errors, type='date', attrs='required') }}
+    </div>
+    <div class="check-grid">
+      {{ checkbox('auto_renew', 'Auto-renews', form, 'Charges automatically unless cancelled') }}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Certificates</legend>
+    <div class="form-grid">
+      {{ input('cert_name', 'Certificate name', form, errors, attrs='maxlength="100" data-required-with="cert_expiration"', placeholder='e.g. SSO SAML signing certificate') }}
+      {{ input('cert_expiration', 'Certificate expiration', form, errors, type='date') }}
+    </div>
+    <div class="field {{ 'has-error' if errors.get('notes') }}">
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes" rows="3" maxlength="1000" data-counter>{{ form.get('notes', '') }}</textarea>
+      <small class="help" data-counter-for="notes"></small>
+      <span class="field-error" data-error-for="notes">{{ errors.get('notes', '') }}</span>
+    </div>
+  </fieldset>
+
+  <div class="form-actions">
+    <a class="btn btn-ghost" href="{{ url_for('app_detail', app_id=app_rec.id) if mode == 'edit' else url_for('apps_list') }}">Cancel</a>
+    <button class="btn btn-primary" type="submit">{{ 'Save changes' if mode == 'edit' else 'Add application' }}</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,44 @@
+{# Reusable form pieces so every field shows its label, help text and error the same way. #}
+
+{% macro input(name, label, form, errors, type="text", attrs="", help="", placeholder="") %}
+<div class="field {{ 'has-error' if errors.get(name) }}" data-field="{{ name }}">
+  <label for="{{ name }}">{{ label }}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ form.get(name, '') }}"
+         placeholder="{{ placeholder }}" {{ attrs|safe }}>
+  {% if help %}<small class="help">{{ help }}</small>{% endif %}
+  <span class="field-error" data-error-for="{{ name }}">{{ errors.get(name, '') }}</span>
+</div>
+{% endmacro %}
+
+{% macro select(name, label, form, errors, options, attrs="", blank="") %}
+<div class="field {{ 'has-error' if errors.get(name) }}" data-field="{{ name }}">
+  <label for="{{ name }}">{{ label }}</label>
+  <select id="{{ name }}" name="{{ name }}" {{ attrs|safe }}>
+    {% if blank %}<option value="">{{ blank }}</option>{% endif %}
+    {% for opt in options %}
+      <option value="{{ opt }}" {{ 'selected' if form.get(name, '') == opt }}>{{ opt }}</option>
+    {% endfor %}
+  </select>
+  <span class="field-error" data-error-for="{{ name }}">{{ errors.get(name, '') }}</span>
+</div>
+{% endmacro %}
+
+{% macro checkbox(name, label, form, help="", attrs="") %}
+<label class="check">
+  <input type="checkbox" id="{{ name }}" name="{{ name }}" {{ 'checked' if form.get(name) in ('on', '1', 'true') }} {{ attrs|safe }}>
+  <span class="check-box" aria-hidden="true"></span>
+  <span class="check-text"><strong>{{ label }}</strong>{% if help %}<small>{{ help }}</small>{% endif %}</span>
+</label>
+{% endmacro %}
+
+{% macro pill(result) %}
+<span class="pill pill-{{ result.rating_key }}">{{ result.rating }}</span>
+{% endmacro %}
+
+{% macro score_badge(result) %}
+<span class="score score-{{ result.rating_key }}">{{ result.score }}</span>
+{% endmacro %}
+
+{% macro yesno(value) %}
+{% if value %}<span class="yes">Yes</span>{% else %}<span class="no">No</span>{% endif %}
+{% endmacro %}

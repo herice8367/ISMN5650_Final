@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pill, score_badge %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{{ today | nice_date }}</p>
+    <h1>Security &amp; spend overview</h1>
+    <p class="lead">Compliance, renewals and certificates across your SaaS stack.</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{{ url_for('alerts') }}">Email alerts</a>
+    <a class="btn btn-primary" href="{{ url_for('app_new') }}">+ Add application</a>
+  </div>
+</div>
+
+{% if portfolio.total == 0 %}
+  <div class="card empty">
+    <h2>No applications yet</h2>
+    <p>Add your first SaaS application, or load demo data with <code>flask --app app seed-demo</code>.</p>
+    <a class="btn btn-primary" href="{{ url_for('app_new') }}">+ Add application</a>
+  </div>
+{% else %}
+
+<section class="kpis">
+  <div class="kpi">
+    <span class="kpi-label">Monthly SaaS spend</span>
+    <span class="kpi-value">{{ spend.monthly | money }}</span>
+    <span class="kpi-sub">{{ spend.annual | money }} per year</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-label">Avg. compliance score</span>
+    <span class="kpi-value">{{ portfolio.avg_score }}<small>/100</small></span>
+    <span class="kpi-sub">{{ portfolio.findings }} open findings</span>
+  </div>
+  <div class="kpi kpi-risk">
+    <span class="kpi-label">Apps at risk</span>
+    <span class="kpi-value">{{ portfolio.risk }}</span>
+    <span class="kpi-sub">{{ portfolio.warn }} need attention · {{ portfolio.good }} compliant</span>
+  </div>
+  <div class="kpi kpi-warn">
+    <span class="kpi-label">Auto-renewing in 60 days</span>
+    <span class="kpi-value">{{ spend.auto_renew_commitment | money }}</span>
+    <span class="kpi-sub">committed across {{ spend.auto_renew_count }} apps</span>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head">
+      <h2>Coming due</h2>
+      <span class="muted">next 60 days</span>
+    </div>
+    {% if deadlines %}
+    <ul class="deadlines">
+      {% for d in deadlines %}
+      <li class="deadline urgency-{{ d.urgency }}">
+        <span class="deadline-when">{{ d.days_left | days_label }}</span>
+        <div class="deadline-body">
+          <a href="{{ url_for('app_detail', app_id=d.app_id) }}"><strong>{{ d.app_name }}</strong></a>
+          <span>{{ d.type }} · {{ d.date | nice_date }}</span>
+          <small>{{ d.detail }}</small>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      <p class="muted">Nothing due in the next 60 days.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Lowest compliance scores</h2>
+      <a class="link" href="{{ url_for('apps_list') }}">All apps →</a>
+    </div>
+    <ul class="score-list">
+      {% for a in lowest %}
+      <li>
+        <a href="{{ url_for('app_detail', app_id=a.id) }}" class="score-row">
+          {{ score_badge(a.result) }}
+          <span class="score-name"><strong>{{ a.name }}</strong><small>{{ a.result.findings[0].title if a.result.findings else 'No findings' }}</small></span>
+          <span class="bar"><span class="bar-fill bar-{{ a.result.rating_key }}" style="width: {{ a.result.score }}%"></span></span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    <div class="coverage">
+      <div><span class="muted">MFA coverage</span><strong>{{ portfolio.mfa_pct }}%</strong></div>
+      <div><span class="muted">SSO coverage</span><strong>{{ portfolio.sso_pct }}%</strong></div>
+      <div><span class="muted">Apps tracked</span><strong>{{ portfolio.total }}</strong></div>
+    </div>
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2>Spend by department</h2><span class="muted">per month</span></div>
+    <ul class="hbars">
+      {% for d in spend.departments %}
+      <li>
+        <span class="hbar-label">{{ d.name }}</span>
+        <span class="hbar"><span class="hbar-fill" style="width: {{ d.pct }}%"></span></span>
+        <span class="hbar-value">{{ d.monthly | money }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Scheduled downtime</h2>
+      <a class="link" href="{{ url_for('maintenance_planner') }}">Plan downtime →</a>
+    </div>
+    {% if maintenance %}
+    <ul class="mini-list">
+      {% for m in maintenance %}
+      <li>
+        <a href="{{ url_for('maintenance_detail', maint_id=m.id) }}"><strong>{{ m.app_name }}</strong></a>
+        <span>{{ m.window_start | nice_dt }} · {{ m.duration_hours | round(1) }}h</span>
+        <small>{{ m.reason }}</small>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      <p class="muted">No maintenance scheduled.</p>
+    {% endif %}
+    <div class="callout">
+      <div>
+        <strong>Need a summary for leadership?</strong>
+        <p>Turn these results into a plain-English risk briefing.</p>
+      </div>
+      <a class="btn btn-ghost" href="{{ url_for('reports') }}">AI report</a>
+    </div>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pill, score_badge, yesno %}
+{% block title %}Applications{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Applications</h1>
+    <p class="lead">{{ apps|length }} SaaS applications tracked</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{{ url_for('export_csv') }}">Export CSV</a>
+    <a class="btn btn-primary" href="{{ url_for('app_new') }}">+ Add application</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="toolbar">
+    <input type="search" placeholder="Search by name, vendor or department…" aria-label="Search applications" data-table-search="#apps-table">
+    <select aria-label="Filter by rating" data-table-filter="#apps-table">
+      <option value="">All ratings</option>
+      <option value="risk">At risk</option>
+      <option value="warn">Needs attention</option>
+      <option value="good">Compliant</option>
+    </select>
+  </div>
+
+  <table class="table" id="apps-table">
+    <thead>
+      <tr>
+        <th>Score</th><th>Application</th><th>Data</th><th>MFA / SSO</th>
+        <th>Log retention</th><th>Monthly</th><th>Renews</th><th>Cert expires</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in apps %}
+      <tr data-rating="{{ a.result.rating_key }}" data-search="{{ (a.name ~ ' ' ~ (a.vendor or '') ~ ' ' ~ (a.department or ''))|lower }}">
+        <td data-label="Score">{{ score_badge(a.result) }}</td>
+        <td data-label="Application"><div>
+          <a href="{{ url_for('app_detail', app_id=a.id) }}"><strong>{{ a.name }}</strong></a>
+          <small class="block muted">{{ a.department }} · {{ a.users_count }} users</small>
+        </div></td>
+        <td data-label="Data"><span class="tag tag-{{ a.data_sensitivity|lower }}">{{ a.data_sensitivity }}</span></td>
+        <td data-label="MFA / SSO"><span>{{ yesno(a.mfa_enforced) }} / {{ yesno(a.sso_enabled) }}</span></td>
+        <td data-label="Log retention" class="{{ 'text-risk' if a.log_retention_days < 365 }}">{{ a.log_retention_days }} days</td>
+        <td data-label="Monthly">{{ a.monthly_cost | money }}</td>
+        <td data-label="Renews"><span>{{ a.renewal_date | nice_date }}{% if a.auto_renew %} <small class="muted">auto</small>{% endif %}</span></td>
+        <td data-label="Cert expires">{{ a.cert_expiration | nice_date }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="muted">No applications yet. <a href="{{ url_for('app_new') }}">Add one</a>.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted no-results" hidden data-no-results>No applications match your search.</p>
+</div>
+{% endblock %}

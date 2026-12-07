@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pill, yesno %}
+{% block title %}{{ app_rec.name }}{% endblock %}
+{% block content %}
+{% set r = app_rec.result %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{{ url_for('apps_list') }}">← Applications</a></p>
+    <h1>{{ app_rec.name }}</h1>
+    <p class="lead">{{ app_rec.vendor or 'Unknown vendor' }} · {{ app_rec.category }} · {{ app_rec.department }}{% if app_rec.owner %} · Owner: {{ app_rec.owner }}{% endif %}</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{{ url_for('maintenance_planner', app_id=app_rec.id) }}">Plan downtime</a>
+    <a class="btn btn-primary" href="{{ url_for('app_edit', app_id=app_rec.id) }}">Edit</a>
+  </div>
+</div>
+
+<div class="grid-detail">
+  <section class="card score-card score-card-{{ r.rating_key }}">
+    <div class="ring" style="--pct: {{ r.score }}">
+      <span>{{ r.score }}</span>
+    </div>
+    <div>
+      {{ pill(r) }}
+      <p class="muted">Starts at 100 and loses points for each gap against company policy.</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Findings</h2><span class="muted">{{ r.findings|length }} found</span></div>
+    {% if r.findings %}
+    <ul class="findings">
+      {% for f in r.findings %}
+      <li class="finding sev-{{ f.severity }}">
+        <span class="sev">{{ f.severity }}</span>
+        <div><strong>{{ f.title }}</strong><p>{{ f.detail }}</p></div>
+        <span class="points">−{{ f.points }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      <p class="muted">No findings. This application meets every policy check.</p>
+    {% endif %}
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Security profile</h2>
+    <dl class="facts">
+      <dt>Data sensitivity</dt><dd><span class="tag tag-{{ app_rec.data_sensitivity|lower }}">{{ app_rec.data_sensitivity }}</span></dd>
+      <dt>Log retention</dt><dd>{{ app_rec.log_retention_days }} days <small class="muted">(policy: {{ policy.min_log_retention_days }})</small></dd>
+      <dt>MFA enforced</dt><dd>{{ yesno(app_rec.mfa_enforced) }}</dd>
+      <dt>Single sign-on</dt><dd>{{ yesno(app_rec.sso_enabled) }}</dd>
+      <dt>SOC 2 Type II</dt><dd>{{ yesno(app_rec.soc2) }}{% if app_rec.soc2 %} <small class="muted">report {{ app_rec.soc2_report_date | nice_date }}</small>{% endif %}</dd>
+      <dt>ISO 27001</dt><dd>{{ yesno(app_rec.iso27001) }}</dd>
+      <dt>HIPAA / PCI DSS</dt><dd>{{ yesno(app_rec.hipaa) }} / {{ yesno(app_rec.pci_dss) }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Billing &amp; certificates</h2>
+    <dl class="facts">
+      <dt>Monthly cost</dt><dd>{{ app_rec.monthly_cost | money(true) }}</dd>
+      <dt>Annual cost</dt><dd>{{ (app_rec.monthly_cost * 12) | money }}</dd>
+      <dt>Cost per user</dt><dd>{{ (app_rec.monthly_cost / app_rec.users_count) | money(true) if app_rec.users_count else '—' }} /mo</dd>
+      <dt>Billing</dt><dd>{{ app_rec.billing_cycle }}, {{ 'auto-renews' if app_rec.auto_renew else 'manual renewal' }}</dd>
+      <dt>Next renewal</dt><dd>{{ app_rec.renewal_date | nice_date }}</dd>
+      <dt>Certificate</dt><dd>{{ app_rec.cert_name or '—' }}</dd>
+      <dt>Cert expires</dt><dd>{{ app_rec.cert_expiration | nice_date }}</dd>
+    </dl>
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Upcoming dates</h2>
+    {% if deadlines %}
+    <ul class="deadlines">
+      {% for d in deadlines %}
+      <li class="deadline urgency-{{ d.urgency }}">
+        <span class="deadline-when">{{ d.days_left | days_label }}</span>
+        <div class="deadline-body"><strong>{{ d.type }}</strong><span>{{ d.date | nice_date }}</span></div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">No dates in the next year.</p>{% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Maintenance history</h2>
+    {% if windows %}
+    <ul class="mini-list">
+      {% for m in windows %}
+      <li>
+        <a href="{{ url_for('maintenance_detail', maint_id=m.id) }}"><strong>{{ m.window_start | nice_dt }}</strong></a>
+        <span>{{ m.reason }}</span>
+        <small class="status status-{{ m.status|lower }}">{{ m.status }}</small>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">No maintenance planned for this app.</p>{% endif %}
+  </section>
+</div>
+
+{% if app_rec.notes %}
+<section class="card"><h2>Notes</h2><p class="pre">{{ app_rec.notes }}</p></section>
+{% endif %}
+
+<form method="post" action="{{ url_for('app_delete', app_id=app_rec.id) }}" class="danger-zone"
+      data-confirm="Remove {{ app_rec.name }} and its maintenance history? This cannot be undone.">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="btn btn-danger" type="submit">Remove application</button>
+</form>
+{% endblock %}
